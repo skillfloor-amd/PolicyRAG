@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexora | Policy Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-mark">N</div>
+            <div class="brand-info">
+                <strong>NEXORA</strong>
+                <span>POLICY ASSISTANT</span>
+            </div>
+            <button class="icon-button mobile-close" id="closeSidebar" aria-label="Close sidebar">×</button>
+        </div>
+
+        <button class="new-chat-button" id="newChat">
+            <span class="plus-icon">+</span>
+            New chat
+            <span class="shortcut">⌘ K</span>
+        </button>
+
+        <div class="history-section">
+            <div class="section-heading">
+                <span>YOUR CONVERSATIONS</span>
+            </div>
+            <div class="history-list" id="historyList">
+                <div class="history-empty">Your conversations will appear here.</div>
+            </div>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-divider"></div>
+
+            <button class="sidebar-action" id="settingsButton">
+                <span class="action-icon">⚙</span>
+                Settings
+            </button>
+
+            <div class="user-profile">
+                <div class="avatar">N</div>
+                <div class="profile-info">
+                    <strong>Nexora Employee</strong>
+                    <span>Local workspace</span>
+                </div>
+                <span class="online-indicator"></span>
+            </div>
+        </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="icon-button menu-button" id="menuButton" aria-label="Open sidebar">☰</button>
+                <div class="breadcrumb">
+                    <span>Workspace</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <strong>Assistant</strong>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <span class="connection-status">
+                    <span class="status-dot"></span>
+                    Local environment
+                </span>
+            </div>
+        </header>
+
+        <section class="chat-area" id="chatArea">
+            <div class="welcome-screen" id="welcomeScreen">
+                <div class="welcome-icon">N</div>
+                <span class="eyebrow">NEXORA WORKSPACE</span>
+                <h1>How can I help you?</h1>
+                <p>Ask questions about company policies, workplace procedures, and employee guidelines.</p>
+
+                <div class="suggestion-grid">
+                    <button class="suggestion-card" data-prompt="What is the resignation notice period?">
+                        <span class="suggestion-icon">01</span>
+                        <span>
+                            <strong>Resignation</strong>
+                            <small>Understand notice requirements</small>
+                        </span>
+                        <span class="suggestion-arrow">↗</span>
+                    </button>
+
+                    <button class="suggestion-card" data-prompt="What benefits are mentioned in the company policy?">
+                        <span class="suggestion-icon">02</span>
+                        <span>
+                            <strong>Employee benefits</strong>
+                            <small>Explore benefits and eligibility</small>
+                        </span>
+                        <span class="suggestion-arrow">↗</span>
+                    </button>
+
+                    <button class="suggestion-card" data-prompt="What is the travel approval process?">
+                        <span class="suggestion-icon">03</span>
+                        <span>
+                            <strong>Business travel</strong>
+                            <small>Check travel procedures</small>
+                        </span>
+                        <span class="suggestion-arrow">↗</span>
+                    </button>
+
+                    <button class="suggestion-card" data-prompt="What happens to unused vacation when an employee resigns?">
+                        <span class="suggestion-icon">04</span>
+                        <span>
+                            <strong>Leave and vacation</strong>
+                            <small>Understand leave policies</small>
+                        </span>
+                        <span class="suggestion-arrow">↗</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="messages" id="messages"></div>
+        </section>
+
+        <footer class="composer-area">
+            <form class="composer" id="chatForm">
+                <textarea
+                    id="messageInput"
+                    rows="1"
+                    placeholder="Ask about company policies..."
+                    aria-label="Message"
+                ></textarea>
+
+                <div class="composer-bottom">
+                    <span class="composer-hint">Answers are based on available company documents.</span>
+                    <button type="submit" class="send-button" id="sendButton" aria-label="Send message">
+                        <span>↑</span>
+                    </button>
+                </div>
+            </form>
+            <p class="disclaimer">Nexora Policy Assistant · Internal workspace</p>
+        </footer>
+    </main>
+</div>
+
+<div class="modal-overlay" id="settingsModal">
+    <div class="settings-panel">
+        <div class="modal-header">
+            <div>
+                <span class="eyebrow">WORKSPACE</span>
+                <h2>Settings</h2>
+            </div>
+            <button class="icon-button" id="closeSettings" aria-label="Close settings">×</button>
+        </div>
+
+        <div class="settings-content">
+            <div class="settings-group">
+                <h3>Model configuration</h3>
+
+                <div class="setting-row">
+                    <div>
+                        <strong>Language model</strong>
+                        <small>Used for classification and responses</small>
+                    </div>
+                    <span class="setting-value" id="llmModel">Loading...</span>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <strong>Embedding model</strong>
+                        <small>Used for document retrieval</small>
+                    </div>
+                    <span class="setting-value" id="embeddingModel">Loading...</span>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <strong>Vector storage</strong>
+                        <small>Document retrieval database</small>
+                    </div>
+                    <span class="setting-value" id="storageType">Loading...</span>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <h3>Conversation data</h3>
+                <div class="setting-row">
+                    <div>
+                        <strong>Chat history</strong>
+                        <small>Stored locally in this browser</small>
+                    </div>
+                    <span class="setting-value">Local storage</span>
+                </div>
+
+                <button class="danger-button" id="clearHistory">
+                    Clear all conversations
+                </button>
+            </div>
+
+            <div class="settings-note">
+                <strong>Local deployment</strong>
+                <p>Your application connects to your local Flask backend and Ollama instance.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const STORAGE_KEY = "nexora_policy_chats";
+
+const chatArea = document.getElementById("chatArea");
+const messagesElement = document.getElementById("messages");
+const welcomeScreen = document.getElementById("welcomeScreen");
+const historyList = document.getElementById("historyList");
+const messageInput = document.getElementById("messageInput");
+const chatForm = document.getElementById("chatForm");
+const sendButton = document.getElementById("sendButton");
+
+let chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+let activeChatId = null;
+let isSending = false;
+
+function saveChats() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+}
+
+function createChat() {
+    const chat = {
+        id: crypto.randomUUID(),
+        title: "New conversation",
+        messages: [],
+        updatedAt: Date.now()
+    };
+
+    chats.unshift(chat);
+    activeChatId = chat.id;
+    saveChats();
+    renderHistory();
+    renderChat();
+    messageInput.focus();
+}
+
+function getActiveChat() {
+    return chats.find(chat => chat.id === activeChatId);
+}
+
+function renderHistory() {
+    historyList.replaceChildren();
+
+    if (!chats.length) {
+        const empty = document.createElement("div");
+        empty.className = "history-empty";
+        empty.textContent = "Your conversations will appear here.";
+        historyList.appendChild(empty);
+        return;
+    }
+
+    chats.sort((a, b) => b.updatedAt - a.updatedAt);
+
+    chats.forEach(chat => {
+        const button = document.createElement("button");
+        button.className = "history-item" + (chat.id === activeChatId ? " active" : "");
+
+        const icon = document.createElement("span");
+        icon.className = "history-icon";
+        icon.textContent = "◷";
+
+        const title = document.createElement("span");
+        title.className = "history-title";
+        title.textContent = chat.title;
+
+        button.append(icon, title);
+        button.addEventListener("click", () => {
+            activeChatId = chat.id;
+            renderHistory();
+            renderChat();
+            closeSidebar();
+        });
+
+        historyList.appendChild(button);
+    });
+}
+
+function renderChat() {
+    messagesElement.replaceChildren();
+
+    const chat = getActiveChat();
+    const hasMessages = chat && chat.messages.length > 0;
+
+    welcomeScreen.style.display = hasMessages ? "none" : "flex";
+    messagesElement.style.display = hasMessages ? "flex" : "none";
+
+    if (!hasMessages) return;
+
+    chat.messages.forEach(message => {
+        appendMessage(message.role, message.content, message.sources || []);
+    });
+
+    scrollToBottom();
+}
+
+function appendMessage(role, content, sources = []) {
+    const wrapper = document.createElement("article");
+    wrapper.className = `message ${role}`;
+
+    const avatar = document.createElement("div");
+    avatar.className = "message-avatar";
+    avatar.textContent = role === "assistant" ? "N" : "U";
+
+    const body = document.createElement("div");
+    body.className = "message-body";
+
+    const label = document.createElement("div");
+    label.className = "message-label";
+    label.textContent = role === "assistant" ? "NEXORA ASSISTANT" : "YOU";
+
+    const text = document.createElement("div");
+    text.className = "message-text";
+    text.textContent = content;
+
+    body.append(label, text);
+
+    if (sources.length) {
+        const sourceBox = document.createElement("div");
+        sourceBox.className = "sources";
+
+        const sourceTitle = document.createElement("span");
+        sourceTitle.className = "sources-title";
+        sourceTitle.textContent = "DOCUMENT SOURCES";
+
+        sourceBox.appendChild(sourceTitle);
+
+        sources.forEach(source => {
+            const sourceItem = document.createElement("span");
+            sourceItem.className = "source-item";
+            sourceItem.textContent = source;
+            sourceBox.appendChild(sourceItem);
+        });
+
+        body.appendChild(sourceBox);
+    }
+
+    wrapper.append(avatar, body);
+    messagesElement.appendChild(wrapper);
+}
+
+function showTyping() {
+    const wrapper = document.createElement("article");
+    wrapper.className = "message assistant";
+    wrapper.id = "typingIndicator";
+
+    const avatar = document.createElement("div");
+    avatar.className = "message-avatar";
+    avatar.textContent = "N";
+
+    const body = document.createElement("div");
+    body.className = "message-body";
+
+    const label = document.createElement("div");
+    label.className = "message-label";
+    label.textContent = "NEXORA ASSISTANT";
+
+    const dots = document.createElement("div");
+    dots.className = "typing-dots";
+    dots.innerHTML = "<span></span><span></span><span></span>";
+
+    body.append(label, dots);
+    wrapper.append(avatar, body);
+    messagesElement.appendChild(wrapper);
+
+    scrollToBottom();
+}
+
+function removeTyping() {
+    document.getElementById("typingIndicator")?.remove();
+}
+
+function scrollToBottom() {
+    chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function updateTitle(chat, question) {
+    if (chat.title !== "New conversation") return;
+
+    chat.title = question.length > 32
+        ? question.substring(0, 32).trim() + "..."
+        : question;
+}
+
+async function sendMessage(question) {
+    if (isSending || !question.trim()) return;
+
+    if (!activeChatId) createChat();
+
+    const chat = getActiveChat();
+    if (!chat) return;
+
+    isSending = true;
+    sendButton.disabled = true;
+    messageInput.disabled = true;
+
+    const previousHistory = chat.messages.map(message => ({
+        role: message.role,
+        content: message.content
+    }));
+
+    chat.messages.push({ role: "user", content: question });
+    updateTitle(chat, question);
+    chat.updatedAt = Date.now();
+
+    saveChats();
+    renderHistory();
+    renderChat();
+    showTyping();
+
+    try {
+        const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                message: question,
+                history: previousHistory
+            })
+        });
+
+        const data = await response.json();
+
+        removeTyping();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Something went wrong.");
+        }
+
+        chat.messages.push({
+            role: "assistant",
+            content: data.answer || "No response was returned.",
+            sources: data.sources || []
+        });
+
+    } catch (error) {
+        removeTyping();
+
+        chat.messages.push({
+            role: "assistant",
+            content: `Unable to process your request. ${error.message}`
+        });
+
+    } finally {
+        chat.updatedAt = Date.now();
+        saveChats();
+        renderHistory();
+        renderChat();
+
+        isSending = false;
+        sendButton.disabled = false;
+        messageInput.disabled = false;
+        messageInput.focus();
+    }
+}
+
+chatForm.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const question = messageInput.value.trim();
+    if (!question || isSending) return;
+
+    messageInput.value = "";
+    messageInput.style.height = "auto";
+    sendMessage(question);
+});
+
+messageInput.addEventListener("input", () => {
+    messageInput.style.height = "auto";
+    messageInput.style.height = Math.min(messageInput.scrollHeight, 140) + "px";
+});
+
+messageInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        chatForm.requestSubmit();
+    }
+});
+
+document.getElementById("newChat").addEventListener("click", () => {
+    if (isSending) return;
+    createChat();
+    closeSidebar();
+});
+
+document.querySelectorAll(".suggestion-card").forEach(button => {
+    button.addEventListener("click", () => {
+        sendMessage(button.dataset.prompt);
+    });
+});
+
+const settingsModal = document.getElementById("settingsModal");
+
+document.getElementById("settingsButton").addEventListener("click", async () => {
+    settingsModal.classList.add("visible");
+
+    try {
+        const response = await fetch("/api/settings");
+        const data = await response.json();
+
+        document.getElementById("llmModel").textContent = data.llm_model;
+        document.getElementById("embeddingModel").textContent = data.embedding_model;
+        document.getElementById("storageType").textContent = data.storage;
+    } catch {
+        document.getElementById("llmModel").textContent = "Unavailable";
+        document.getElementById("embeddingModel").textContent = "Unavailable";
+        document.getElementById("storageType").textContent = "Unavailable";
+    }
+});
+
+document.getElementById("closeSettings").addEventListener("click", () => {
+    settingsModal.classList.remove("visible");
+});
+
+settingsModal.addEventListener("click", event => {
+    if (event.target === settingsModal) {
+        settingsModal.classList.remove("visible");
+    }
+});
+
+document.getElementById("clearHistory").addEventListener("click", () => {
+    if (!confirm("Delete all conversations stored in this browser?")) return;
+
+    chats = [];
+    activeChatId = null;
+    saveChats();
+    renderHistory();
+    renderChat();
+    settingsModal.classList.remove("visible");
+});
+
+const sidebar = document.getElementById("sidebar");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+function openSidebar() {
+    sidebar.classList.add("open");
+    sidebarOverlay.classList.add("visible");
+}
+
+function closeSidebar() {
+    sidebar.classList.remove("open");
+    sidebarOverlay.classList.remove("visible");
+}
+
+document.getElementById("menuButton").addEventListener("click", openSidebar);
+document.getElementById("closeSidebar").addEventListener("click", closeSidebar);
+sidebarOverlay.addEventListener("click", closeSidebar);
+
+document.addEventListener("keydown", event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (!isSending) createChat();
+    }
+
+    if (event.key === "Escape") {
+        settingsModal.classList.remove("visible");
+        closeSidebar();
+    }
+});
+
+renderHistory();
+
+if (chats.length) {
+    activeChatId = chats[0].id;
+}
+
+renderChat();
+</script>
+</body>
+</html>
